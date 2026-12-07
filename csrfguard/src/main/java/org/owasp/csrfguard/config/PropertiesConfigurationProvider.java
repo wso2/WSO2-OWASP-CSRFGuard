@@ -60,6 +60,8 @@ public final class PropertiesConfigurationProvider implements ConfigurationProvi
 	
 	private final static String UNPROTECTED_PAGE_PREFIX = "org.owasp.csrfguard.unprotected.";
 
+	private final static String BANNED_USER_AGENT_PROPERTIES_PREFIX = "org.owasp.csrfguard.bannedUserAgentProperty.";
+
 	private final ILogger logger;
 
 	private final String tokenName;
@@ -96,6 +98,8 @@ public final class PropertiesConfigurationProvider implements ConfigurationProvi
 
 	private final Set<String> unprotectedMethods;
 
+	private final Set<String> bannedUserAgentProperties;
+
 	private final List<IAction> actions;
 	
 	private Properties propertiesCache;
@@ -108,6 +112,7 @@ public final class PropertiesConfigurationProvider implements ConfigurationProvi
 			unprotectedPages = new HashSet<String>();
 			protectedMethods = new HashSet<String>();
 			unprotectedMethods = new HashSet<String>();
+			bannedUserAgentProperties = new HashSet<String>();
 			/** load simple properties **/
 			logger = (ILogger) Class.forName(propertyString(properties, "org.owasp.csrfguard.Logger", "org.owasp.csrfguard.log.ConsoleLogger")).newInstance();
 			tokenName = propertyString(properties, "org.owasp.csrfguard.TokenName", "OWASP_CSRFGUARD");
@@ -212,6 +217,15 @@ public final class PropertiesConfigurationProvider implements ConfigurationProvi
 						String pageUri = propertyString(properties, key);
 						
 						unprotectedPages.add(pageUri);
+					}
+				}
+
+				/** banned User-Agent snippets **/
+				if (key.startsWith(BANNED_USER_AGENT_PROPERTIES_PREFIX)) {
+					String userAgentSnippet = propertyString(properties, key);
+
+					if (userAgentSnippet != null && userAgentSnippet.trim().length() != 0) {
+						bannedUserAgentProperties.add(userAgentSnippet.trim());
 					}
 				}
 			}
@@ -391,6 +405,14 @@ public final class PropertiesConfigurationProvider implements ConfigurationProvi
 	@Override
 	public Set<String> getUnprotectedMethods () {
 		return this.unprotectedMethods;
+	}
+
+	/**
+	 * @see ConfigurationProvider#getBannedUserAgentProperties()
+	 */
+	@Override
+	public Set<String> getBannedUserAgentProperties() {
+		return this.bannedUserAgentProperties;
 	}
 
 	public List<IAction> getActions() {

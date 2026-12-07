@@ -41,6 +41,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.owasp.csrfguard.http.InterceptRedirectResponse;
+import org.owasp.csrfguard.util.CsrfGuardUtils;
 
 public final class CsrfGuardFilter implements Filter {
 
@@ -64,6 +65,11 @@ public final class CsrfGuardFilter implements Filter {
 		if (request instanceof HttpServletRequest && response instanceof HttpServletResponse) {
 			
 			HttpServletRequest httpRequest = (HttpServletRequest) request;
+
+			if (!CsrfGuardUtils.isPermittedUserAgent(httpRequest, (HttpServletResponse) response, CsrfGuard.getInstance())) {
+				return;
+			}
+
 			HttpSession session = httpRequest.getSession(false);
 			
 			//if there is no session and we arent validating when no session exists

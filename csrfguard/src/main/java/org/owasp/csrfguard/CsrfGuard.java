@@ -499,6 +499,7 @@ public final class CsrfGuard {
 		sb.append(String.format("* Protected methods: %s\r\n", CsrfGuardUtils.toStringForLog(getProtectedMethods())));
 		sb.append(String.format("* Protected pages size: %s\r\n", CsrfGuardUtils.length(getProtectedPages())));
 		sb.append(String.format("* Unprotected methods: %s\r\n", CsrfGuardUtils.toStringForLog(getUnprotectedMethods())));
+		sb.append(String.format("* Banned User-Agent snippets: %s\r\n", CsrfGuardUtils.toStringForLog(getBannedUserAgentProperties())));
 		sb.append(String.format("* Unprotected pages size: %s\r\n", CsrfGuardUtils.length(getUnprotectedPages())));
 		sb.append(String.format("* TokenPerPage: %s\r\n", isTokenPerPageEnabled()));
 		sb.append(String.format("* Enabled: %s\r\n", isEnabled()));
@@ -766,6 +767,10 @@ public final class CsrfGuard {
 	 */
 	public Set<String> getUnprotectedMethods () {
 		return config().getUnprotectedMethods();
+	}
+
+	public Set<String> getBannedUserAgentProperties() {
+		return config().getBannedUserAgentProperties();
 	}
 
 }

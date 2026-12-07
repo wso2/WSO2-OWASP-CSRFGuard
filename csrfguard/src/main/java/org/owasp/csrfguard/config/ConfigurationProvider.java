@@ -89,6 +89,12 @@ public interface ConfigurationProvider {
 	Set<String> getUnprotectedMethods();
 
 	/**
+	 * User-Agent snippets used to reject certain HTTP clients
+	 * @return the banned User-Agent snippets
+	 */
+	Set<String> getBannedUserAgentProperties();
+
+	/**
 	 * if the filter is enabled
 	 * @return is csrf guard filter is enabled
 	 */
