@@ -50,16 +50,50 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.servlet.ServletConfig;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamWriter;
+
+import org.owasp.csrfguard.CsrfGuard;
+import org.owasp.csrfguard.log.LogLevel;
 
 /**
  *
  */
 public class CsrfGuardUtils {
+
+	/**
+	 * Checks the request User-Agent against the configured banned User-Agent snippets
+	 * (org.owasp.csrfguard.bannedUserAgentProperty.*). On a match, a 403 Forbidden response is sent.
+	 * @param request the HTTP request
+	 * @param response the HTTP response
+	 * @param csrfGuard the CSRFGuard instance
+	 * @return true if the request may proceed, false if it was rejected
+	 * @throws IOException if sending the error response fails
+	 */
+	public static boolean isPermittedUserAgent(HttpServletRequest request, HttpServletResponse response,
+			CsrfGuard csrfGuard) throws IOException {
+		String userAgent = request.getHeader("User-Agent");
+		if (userAgent == null) {
+			return true;
+		}
+
+		String lowerCaseUserAgent = userAgent.toLowerCase(Locale.ENGLISH);
+		for (String bannedUserAgent : csrfGuard.getBannedUserAgentProperties()) {
+			if (lowerCaseUserAgent.contains(bannedUserAgent.toLowerCase(Locale.ENGLISH))) {
+				csrfGuard.getLogger().log(LogLevel.Warning, "HTTP request with forbidden User-Agent: '"
+						+ userAgent.replaceAll("[\\r\\n]", "_") + "'");
+				response.sendError(HttpServletResponse.SC_FORBIDDEN, "Forbidden HTTP Client!");
+				return false;
+			}
+		}
+		return true;
+	}
 
 	/**
 	 * for a url, get the protocol and domain, e.g. for url https://a.b/path, will return https://a.b

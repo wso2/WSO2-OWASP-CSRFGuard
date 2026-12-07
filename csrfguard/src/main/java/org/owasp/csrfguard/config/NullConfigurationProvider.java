@@ -216,6 +216,14 @@ public final class NullConfigurationProvider implements ConfigurationProvider {
 	}
 
 	/**
+	 * @see org.owasp.csrfguard.config.ConfigurationProvider#getBannedUserAgentProperties()
+	 */
+	@Override
+	public Set<String> getBannedUserAgentProperties() {
+		return Collections.emptySet();
+	}
+
+	/**
 	 * @see org.owasp.csrfguard.config.ConfigurationProvider#isJavascriptRefererMatchDomain()
 	 */
 	@Override

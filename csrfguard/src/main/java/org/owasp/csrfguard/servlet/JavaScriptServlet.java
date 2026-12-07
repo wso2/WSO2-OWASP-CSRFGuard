@@ -95,6 +95,10 @@ public final class JavaScriptServlet extends HttpServlet {
 
 	@Override
 	public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		if (!CsrfGuardUtils.isPermittedUserAgent(request, response, CsrfGuard.getInstance())) {
+			return;
+		}
+
 		String refererHeader = request.getHeader("referer");
 		boolean hasError = false;
 		Pattern javascriptRefererPattern = CsrfGuard.getInstance().getJavascriptRefererPattern();
@@ -145,6 +149,10 @@ public final class JavaScriptServlet extends HttpServlet {
 	@Override
 	public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		CsrfGuard csrfGuard = CsrfGuard.getInstance();
+		if (csrfGuard != null && !CsrfGuardUtils.isPermittedUserAgent(request, response, csrfGuard)) {
+			return;
+		}
+
 		String isFetchCsrfToken = request.getHeader("FETCH-CSRF-TOKEN");
 		
 		if (csrfGuard != null && isFetchCsrfToken != null){
